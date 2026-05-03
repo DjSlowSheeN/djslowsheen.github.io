@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dj.Tic Dj.Toc</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a32, #0f1920);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 20px 20px 30px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #FFE3B0;
+            text-shadow: 0 3px 0 #7a4d2e;
+            font-size: 1.8rem;
+            margin: 0 0 5px 0;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: #2c4b5e;
+            box-shadow: none;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            margin-top: 0;
+        }
+        .mode-active {
+            background: #e67e22;
+            transform: scale(0.96);
+            box-shadow: 0 2px 0 #784a1a;
+        }
+
+        .difficulty-select {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 8px 0;
+        }
+        .difficulty-btn {
+            background: #3a2c2a;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            margin-top: 0;
+        }
+        .difficulty-active {
+            background: #2e8b57;
+            box-shadow: 0 2px 0 #1e5a3a;
+        }
+
+        .status {
+            background: #2E2538;
+            padding: 10px;
+            border-radius: 50px;
+            color: #f7c56e;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .timer-area {
+            display: flex;
+            justify-content: space-between;
+            background: #1e2a2f;
+            border-radius: 50px;
+            padding: 6px 15px;
+            margin: 8px 0;
+            font-weight: bold;
+            color: #FFD966;
+        }
+        .timer-box {
+            background: black;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background-color: #ac8e66;
+            padding: 15px;
+            border-radius: 45px;
+            background: #ac8e66;
+            box-shadow: inset 0 0 8px #4e3e2b, 0 12px 20px black;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background: #fef2e0;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: #2c3e4e;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 6px 0 #8b694a;
+        }
+        .cell:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8b694a;
+        }
+
+        button {
+            background: #dc843a;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            margin-top: 20px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 5px 0 #784a1a;
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #784a1a;
+        }
+
+        @media (max-width: 480px) {
+            .cell { font-size: 2.2rem; }
+            .timer-box { font-size: 1rem; padding: 2px 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🎵 Dj.Tic Dj.Toc 🎵</h1>
+
+    <div class="mode-buttons">
+        <button id="modePVP" class="mode-btn mode-active">👥 لاعب ضد لاعب</button>
+        <button id="modePVAI" class="mode-btn">🤖 لاعب ضد الذكاء</button>
+    </div>
+
+    <div id="difficultyPanel" class="difficulty-select" style="display: none;">
+        <button id="diffEasy" class="difficulty-btn">🌟 مبتدئ</button>
+        <button id="diffMedium" class="difficulty-btn difficulty-active">⚡ هاوي</button>
+        <button id="diffHard" class="difficulty-btn">🔥 محترف</button>
+    </div>
+
+    <div class="status" id="statusMsg">دور اللاعب ❌</div>
+
+    <div class="timer-area">
+        <span>⏱️ وقت ❌</span>
+        <span class="timer-box" id="timerX">15.0</span>
+        <span>⏱️ وقت ⭕</span>
+        <span class="timer-box" id="timerO">15.0</span>
+    </div>
+
+    <div class="board" id="board"></div>
+    <button id="resetBtn">🔄 إعادة اللعبة</button>
+</div>
+
+<script>
+    // ---------- العناصر ----------
+    const boardDiv = document.getElementById("board");
+    const statusDiv = document.getElementById("statusMsg");
+    const resetBtn = document.getElementById("resetBtn");
+    const timerXSpan = document.getElementById("timerX");
+    const timerOSpan = document.getElementById("timerO");
+    const modePVP = document.getElementById("modePVP");
+    const modePVAI = document.getElementById("modePVAI");
+    const difficultyPanel = document.getElementById("difficultyPanel");
+    const diffEasy = document.getElementById("diffEasy");
+    const diffMedium = document.getElementById("diffMedium");
+    const diffHard = document.getElementById("diffHard");
+
+    // ---------- حالة اللعبة ----------
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";      // X يبدأ
+    let gameActive = true;
+    let mode = "PVP";             // "PVP" أو "PVAI"
+    let winnerDeclared = false;
+    let aiDifficulty = "medium";   // easy, medium, hard
+
+    // المؤقتات
+    let timeLeftX = 15.0;
+    let timeLeftO = 15.0;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    let aiTimeout = null;
+
+    // الأصوات
+    let audioCtx = null;
+    function playBeep(frequency, duration = 0.15, volume = 0.2) {
+        try {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume().then(() => {
+                    playBeep(frequency, duration, volume);
+                });
+                return;
+            }
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = frequency;
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.start();
+            osc.stop(now + duration);
+        } catch(e) { console.log("audio error", e); }
+    }
+    function playClick() { playBeep(880, 0.08, 0.1); }
+    function playWin() { playBeep(1300, 0.3, 0.25); playBeep(1650, 0.3, 0.25); }
+    function playDraw() { playBeep(440, 0.4, 0.2); playBeep(330, 0.4, 0.2); }
+    function playTimeout() { playBeep(220, 0.8, 0.2); }
+
+    const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    function updateBoardUI() {
+        const cells = document.querySelectorAll(".cell");
+        for (let i = 0; i < cells.length; i++) {
+            cells[i].textContent = board[i];
+        }
+    }
+
+    function createBoardUI() {
+        boardDiv.innerHTML = "";
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.setAttribute("data-index", i);
+            cell.textContent = board[i];
+            cell.addEventListener("click", (e) => {
+                e.stopPropagation();
+                handleCellClick(i);
+            });
+            boardDiv.appendChild(cell);
+        }
+    }
+
+    function checkWinner() {
+        for (let pattern of winPatterns) {
+            const [a,b,c] = pattern;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                return board[a];
+            }
+        }
+        return null;
+    }
+
+    function isDraw() {
+        return board.every(cell => cell !== "");
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        isTimerRunning = false;
+    }
+
+    function startTimerForCurrent() {
+        if (!gameActive) return;
+        stopTimer();
+        if (mode === "PVAI" && currentPlayer === "O" && gameActive && !winnerDeclared) {
+            return;
+        }
+        isTimerRunning = true;
+        timerInterval = setInterval(() => {
+            if (!gameActive || !isTimerRunning) return;
+            if (currentPlayer === "X") {
+                if (timeLeftX <= 0) {
+                    if (gameActive) {
+                        stopTimer();
+                        gameActive = false;
+                        winnerDeclared = true;
+                        statusDiv.innerText = "⏰ انتهى وقت X! الفائز O ⭕";
+                        playTimeout();
+                    }
+                } else {
+                    timeLeftX -= 0.1;
+                    timerXSpan.textContent = timeLeftX.toFixed(1);
+                    if (timeLeftX <= 0) {
+                        timeLeftX = 0;
+                        timerXSpan.textContent = "0.0";
+                        stopTimer();
+                        gameActive = false;
+                        winnerDeclared = true;
+                        statusDiv.innerText = "⏰ انتهى وقت X! الفائز O ⭕";
+                        playTimeout();
+                    }
+                }
+            } else {
+                if (timeLeftO <= 0) {
+                    if (gameActive) {
+                        stopTimer();
+                        gameActive = false;
+                        winnerDeclared = true;
+                        statusDiv.innerText = "⏰ انتهى وقت O! الفائز X ❌";
+                        playTimeout();
+                    }
+                } else {
+                    timeLeftO -= 0.1;
+                    timerOSpan.textContent = timeLeftO.toFixed(1);
+                    if (timeLeftO <= 0) {
+                        timeLeftO = 0;
+                        timerOSpan.textContent = "0.0";
+                        stopTimer();
+                        gameActive = false;
+                        winnerDeclared = true;
+                        statusDiv.innerText = "⏰ انتهى وقت O! الفائز X ❌";
+                        playTimeout();
+                    }
+                }
+            }
+        }, 100);
+    }
+
+    function resetTimers() {
+        timeLeftX = 15.0;
+        timeLeftO = 15.0;
+        timerXSpan.textContent = "15.0";
+        timerOSpan.textContent = "15.0";
+        if (timerInterval) stopTimer();
+    }
+
+    // AI: مستوى مبتدئ (عشوائي بحت)
+    function easyAIMove(emptyIndices) {
+        return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    }
+
+    // AI: مستوى هاوي (يفوز إذا أمكن، يمنع فوز الخصم، وإلا عشوائي)
+    function mediumAIMove(emptyIndices, playerMark, opponentMark) {
+        // 1. هل يمكن للذكاء الفوز؟
+        for (let idx of emptyIndices) {
+            board[idx] = playerMark;
+            if (checkWinner() === playerMark) {
+                board[idx] = "";
+                return idx;
+            }
+            board[idx] = "";
+        }
+        // 2. منع الخصم من الفوز
+        for (let idx of emptyIndices) {
+            board[idx] = opponentMark;
+            if (checkWinner() === opponentMark) {
+                board[idx] = "";
+                return idx;
+            }
+            board[idx] = "";
+        }
+        // 3. عشوائي
+        return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    }
+
+    // AI: مستوى محترف (متقدم: مركز وسط، زوايا، ثم المنطق فوق)
+    function hardAIMove(emptyIndices, playerMark, opponentMark) {
+        // 1. فوز مباشر
+        for (let idx of emptyIndices) {
+            board[idx] = playerMark;
+            if (checkWinner() === playerMark) {
+                board[idx] = "";
+                return idx;
+            }
+            board[idx] = "";
+        }
+        // 2. منع فوز الخصم
+        for (let idx of emptyIndices) {
+            board[idx] = opponentMark;
+            if (checkWinner() === opponentMark) {
+                board[idx] = "";
+                return idx;
+            }
+            board[idx] = "";
+        }
+        // 3. تفضيل المركز (4)
+        if (emptyIndices.includes(4)) return 4;
+        // 4. تفضيل الزوايا (0,2,6,8)
+        const corners = [0,2,6,8].filter(i => emptyIndices.includes(i));
+        if (corners.length > 0) return corners[Math.floor(Math.random() * corners.length)];
+        // 5. أي حركة
+        return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    }
+
+    function getAIMove() {
+        let emptyIndices = [];
+        for (let i = 0; i < 9; i++) if (board[i] === "") emptyIndices.push(i);
+        if (emptyIndices.length === 0) return -1;
+        if (aiDifficulty === "easy") {
+            return easyAIMove(emptyIndices);
+        } else if (aiDifficulty === "medium") {
+            return mediumAIMove(emptyIndices, "O", "X");
+        } else {
+            return hardAIMove(emptyIndices, "O", "X");
+        }
+    }
+
+    function makeMove(index, player) {
+        if (!gameActive) return false;
+        if (board[index] !== "") return false;
+        if (player !== currentPlayer) return false;
+
+        board[index] = player;
+        updateBoardUI();
+        playClick();
+
+        let winner = checkWinner();
+        if (winner) {
+            gameActive = false;
+            winnerDeclared = true;
+            stopTimer();
+            if (winner === "X") statusDiv.innerText = "🏆 فاز اللاعب X (❌)! 🏆";
+            else statusDiv.innerText = "🏆 فاز اللاعب O (⭕)! 🏆";
+            playWin();
+            return true;
+        }
+        if (isDraw()) {
+            gameActive = false;
+            winnerDeclared = true;
+            stopTimer();
+            statusDiv.innerText = "😐 تعادل! لا فائز 😐";
+            playDraw();
+            return true;
+        }
+
+        currentPlayer = (currentPlayer === "X") ? "O" : "X";
+        if (currentPlayer === "X") statusDiv.innerText = "دور اللاعب ❌";
+        else statusDiv.innerText = "دور اللاعب ⭕";
+
+        stopTimer();
+        if (currentPlayer === "X") {
+            timeLeftX = 15.0;
+            timerXSpan.textContent = "15.0";
+        } else {
+            timeLeftO = 15.0;
+            timerOSpan.textContent = "15.0";
+        }
+        startTimerForCurrent();
+        return true;
+    }
+
+    function handleCellClick(index) {
+        if (!gameActive) return;
+        if (mode === "PVAI" && currentPlayer === "O" && gameActive) return;
+        if (board[index] !== "") return;
+        makeMove(index, currentPlayer);
+        if (mode === "PVAI" && gameActive && currentPlayer === "O" && !winnerDeclared) {
+            if (aiTimeout) clearTimeout(aiTimeout);
+            aiTimeout = setTimeout(() => {
+                const aiIndex = getAIMove();
+                if (aiIndex !== -1 && gameActive && currentPlayer === "O") {
+                    makeMove(aiIndex, "O");
+                }
+                aiTimeout = null;
+            }, 200);
+        }
+    }
+
+    function resetGame(keepMode = true) {
+        stopTimer();
+        if (aiTimeout) clearTimeout(aiTimeout);
+        board = ["", "", "", "", "", "", "", "", ""];
+        gameActive = true;
+        winnerDeclared = false;
+        currentPlayer = "X";
+        statusDiv.innerHTML = "دور اللاعب ❌";
+        resetTimers();
+        createBoardUI();
+        startTimerForCurrent();
+        if (mode === "PVAI" && currentPlayer === "O") {
+            // نادراً ما يحدث لأن X يبدأ، لكن لو حدث نتحرك
+            if (aiTimeout) clearTimeout(aiTimeout);
+            aiTimeout = setTimeout(() => {
+                const aiIndex = getAIMove();
+                if (aiIndex !== -1 && gameActive && currentPlayer === "O") makeMove(aiIndex, "O");
+                aiTimeout = null;
+            }, 200);
+        }
+    }
+
+    function setMode(newMode) {
+        mode = newMode;
+        if (mode === "PVP") {
+            modePVP.classList.add("mode-active");
+            modePVAI.classList.remove("mode-active");
+            difficultyPanel.style.display = "none";
+        } else {
+            modePVP.classList.remove("mode-active");
+            modePVAI.classList.add("mode-active");
+            difficultyPanel.style.display = "flex";
+        }
+        resetGame(true);
+    }
+
+    function setDifficulty(level) {
+        aiDifficulty = level;
+        diffEasy.classList.remove("difficulty-active");
+        diffMedium.classList.remove("difficulty-active");
+        diffHard.classList.remove("difficulty-active");
+        if (level === "easy") diffEasy.classList.add("difficulty-active");
+        else if (level === "medium") diffMedium.classList.add("difficulty-active");
+        else diffHard.classList.add("difficulty-active");
+        if (mode === "PVAI") resetGame(true);
+    }
+
+    modePVP.onclick = () => setMode("PVP");
+    modePVAI.onclick = () => setMode("PVAI");
+    diffEasy.onclick = () => setDifficulty("easy");
+    diffMedium.onclick = () => setDifficulty("medium");
+    diffHard.onclick = () => setDifficulty("hard");
+    resetBtn.onclick = () => resetGame(true);
+
+    function init() {
+        createBoardUI();
+        resetTimers();
+        gameActive = true;
+        currentPlayer = "X";
+        winnerDeclared = false;
+        statusDiv.innerText = "دور اللاعب ❌";
+        startTimerForCurrent();
+        setMode("PVP");
+        setDifficulty("medium");
+    }
+    init();
+</script>
+</body>
+</html>
